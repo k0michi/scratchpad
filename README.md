@@ -39,3 +39,13 @@ open Package.swift # open in Xcode
 scripts/bundle.sh            # -> build/Scratchpad.app
 scripts/bundle.sh --install  # also copies it to /Applications
 ```
+
+## Release
+
+CI (`.github/workflows/ci.yml`) builds and tests every push and PR. Pushing an
+`x.y.z` tag also builds the app and attaches `Scratchpad-x.y.z.zip` to a GitHub
+release; the app's version comes from that tag.
+
+```bash
+git tag 0.1.0 && git push origin 0.1.0
+```
