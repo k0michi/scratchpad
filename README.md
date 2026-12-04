@@ -9,15 +9,19 @@ LLM prompt, without launching a full text editor.
 ## Features
 
 - Autosaves (debounced) while you type, and on deactivate / quit
+- Multiple notes in a sidebar; **New Note** (`⌘N`), **Move to Trash** from the context menu
 - Plain text, monospaced, with smart quotes / dashes / autocorrect disabled
 - Character and line counts, plus **Copy All** (`⇧⌘C`)
 - Find bar (`⌘F`), undo
 
-The text is stored at:
+Each note is a plain text file named by a UUIDv7 (so names sort by creation time):
 
 ```
-~/Library/Application Support/Scratchpad/scratchpad.txt
+~/Library/Application Support/Scratchpad/Notes/<uuidv7>.txt
 ```
+
+A note that is never typed into is never written. A pre-sidebar
+`Scratchpad/scratchpad.txt` is moved into `Notes/` on first launch.
 
 ## Development
 

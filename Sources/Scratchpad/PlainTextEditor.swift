@@ -47,7 +47,12 @@ struct PlainTextEditor: NSViewRepresentable {
         guard let textView = scrollView.documentView as? NSTextView else { return }
         context.coordinator.text = $text
         if textView.string != text {
-            let selection = textView.selectedRanges
+            let length = (text as NSString).length
+            let selection = textView.selectedRanges.map { value -> NSValue in
+                let range = value.rangeValue
+                let location = min(range.location, length)
+                return NSValue(range: NSRange(location: location, length: min(range.length, length - location)))
+            }
             textView.string = text
             textView.selectedRanges = selection
         }

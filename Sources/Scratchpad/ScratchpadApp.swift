@@ -7,12 +7,17 @@ struct ScratchpadApp: App {
 
     var body: some Scene {
         Window("Scratchpad", id: "main") {
-            ContentView(store: appDelegate.store)
+            ContentView(library: appDelegate.library)
         }
-        .defaultSize(width: 640, height: 720)
+        .defaultSize(width: 860, height: 720)
         .commands {
-            // There is nothing to create, open or save: the pad is always there.
-            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .newItem) {
+                Button("New Note") {
+                    appDelegate.library.createNote()
+                }
+                .keyboardShortcut("n", modifiers: .command)
+            }
+            // Notes save themselves: there is nothing to save.
             CommandGroup(replacing: .saveItem) {}
         }
     }
@@ -20,7 +25,7 @@ struct ScratchpadApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let store = NoteStore()
+    let library = NoteLibrary()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Needed when launched via `swift run` (no app bundle).
@@ -29,11 +34,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        store.flush()
+        library.flushAll()
     }
 
     func applicationWillResignActive(_ notification: Notification) {
-        store.flush()
+        library.flushAll()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
