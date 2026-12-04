@@ -25,13 +25,10 @@ final class NoteLibrary {
     private static let selectionKey = "selectedNoteID"
 
     /// - Parameters:
-    ///   - legacyFileURL: a single-file scratchpad from before multiple notes
-    ///     existed; if present it is moved into `directory` as a note.
     ///   - defaults: where the selected note is remembered; `nil` disables it.
     ///   - trash: how a deleted note's file is disposed of (moved to the Trash by default).
     init(
         directory: URL = NoteLibrary.defaultDirectory,
-        legacyFileURL: URL? = NoteLibrary.legacyFileURL,
         defaults: UserDefaults? = .standard,
         debounce: Duration = .milliseconds(500),
         trash: @escaping (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
@@ -41,9 +38,6 @@ final class NoteLibrary {
         self.trash = trash
         self.debounce = debounce
 
-        if let legacyFileURL {
-            migrateLegacyFile(at: legacyFileURL)
-        }
         load()
 
         let saved = defaults?.string(forKey: Self.selectionKey).flatMap(UUID.init(uuidString:))
@@ -58,17 +52,9 @@ final class NoteLibrary {
 
     /// `~/Library/Application Support/Scratchpad/Notes`
     static var defaultDirectory: URL {
-        appSupport.appendingPathComponent("Notes", isDirectory: true)
-    }
-
-    /// `~/Library/Application Support/Scratchpad/scratchpad.txt` (pre-sidebar storage)
-    static var legacyFileURL: URL {
-        appSupport.appendingPathComponent("scratchpad.txt")
-    }
-
-    private static var appSupport: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Scratchpad", isDirectory: true)
+            .appendingPathComponent("Notes", isDirectory: true)
     }
 
     private func fileURL(for id: UUID) -> URL {
@@ -87,18 +73,6 @@ final class NoteLibrary {
                 return Note(id: id, contentsOf: url, debounce: debounce)
             }
             .sorted { $0.id.uuidString > $1.id.uuidString }
-    }
-
-    private func migrateLegacyFile(at url: URL) {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: url.path) else { return }
-        let modified = (try? fm.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
-        do {
-            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
-            try fm.moveItem(at: url, to: fileURL(for: .v7(at: modified ?? Date())))
-        } catch {
-            // Leave the legacy file where it is; nothing is lost.
-        }
     }
 
     /// Creates an empty note at the top of the list and selects it.

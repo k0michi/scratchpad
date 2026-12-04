@@ -60,9 +60,9 @@ struct NoteTests {
 
 @MainActor
 struct NoteLibraryTests {
-    private func makeLibrary(_ dir: URL, legacy: URL? = nil) -> NoteLibrary {
+    private func makeLibrary(_ dir: URL) -> NoteLibrary {
         NoteLibrary(
-            directory: dir, legacyFileURL: legacy, defaults: nil,
+            directory: dir, defaults: nil,
             trash: { try FileManager.default.removeItem(at: $0) }
         )
     }
@@ -127,16 +127,5 @@ struct NoteLibraryTests {
         library.delete(a)
         #expect(library.notes.count == 1)
         #expect(library.selectedNote?.text == "")
-    }
-
-    @Test func migratesLegacySingleFile() throws {
-        let root = tempDirectory()
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        let legacy = root.appendingPathComponent("scratchpad.txt")
-        try "legacy text".write(to: legacy, atomically: true, encoding: .utf8)
-
-        let library = makeLibrary(root.appendingPathComponent("Notes"), legacy: legacy)
-        #expect(library.notes.map(\.text) == ["legacy text"])
-        #expect(!FileManager.default.fileExists(atPath: legacy.path))
     }
 }

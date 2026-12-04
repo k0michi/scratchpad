@@ -20,8 +20,7 @@ Each note is a plain text file named by a UUIDv7 (so names sort by creation time
 ~/Library/Application Support/Scratchpad/Notes/<uuidv7>.txt
 ```
 
-A note that is never typed into is never written. A pre-sidebar
-`Scratchpad/scratchpad.txt` is moved into `Notes/` on first launch.
+A note that is never typed into is never written.
 
 ## Development
 
